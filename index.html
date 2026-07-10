@@ -1,0 +1,575 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --paper:#E7E0D0;
+    --card:#FBF8F1;
+    --ink:#232B24;
+    --ink-soft:#5C6B5E;
+    --brass:#96702A;
+    --brass-deep:#7A5A20;
+    --navy:#28405A;
+    --navy-deep:#1D2F42;
+    --green:#3F6B4F;
+    --red:#A8433B;
+    --line:#C9BFA6;
+    --focus:#28405A;
+  }
+
+  *{box-sizing:border-box;}
+
+  .se-root{
+    font-family:'Lora', serif;
+    color:var(--ink);
+    background:
+      radial-gradient(var(--line) 0.6px, transparent 0.6px);
+    background-size:14px 14px;
+    background-color:var(--paper);
+    padding:32px 16px 48px;
+    min-height:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+
+  @media (prefers-reduced-motion: no-preference){
+    .se-card{animation:se-rise .55s cubic-bezier(.2,.8,.25,1) both;}
+    .se-stamp{animation:se-stamp-in .35s cubic-bezier(.34,1.56,.64,1) both;}
+    .se-shake{animation:se-shake .32s ease;}
+  }
+  @keyframes se-rise{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes se-stamp-in{from{opacity:0;transform:rotate(-8deg) scale(.6);}to{opacity:1;transform:rotate(-8deg) scale(1);}}
+  @keyframes se-shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-4px);}75%{transform:translateX(4px);}}
+
+  .se-wrap{width:100%;max-width:640px;}
+
+  .se-tab{
+    display:inline-block;
+    font-family:'Special Elite', monospace;
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--card);
+    background:var(--navy-deep);
+    padding:7px 18px 6px;
+    border-radius:5px 5px 0 0;
+    position:relative;
+    left:18px;
+    top:1px;
+    z-index:2;
+  }
+
+  .se-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:2px 10px 10px 10px;
+    box-shadow:0 1px 2px rgba(35,43,36,.06), 0 14px 30px -18px rgba(35,43,36,.35);
+    padding:30px 30px 26px;
+    position:relative;
+  }
+
+  .se-headrow{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:16px;
+    margin-bottom:6px;
+  }
+
+  .se-title{
+    font-family:'Special Elite', monospace;
+    font-size:20px;
+    letter-spacing:.02em;
+    color:var(--ink);
+    margin:0;
+  }
+  .se-sub{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin:3px 0 0;
+    letter-spacing:.02em;
+  }
+
+  .se-stamp{
+    font-family:'Special Elite', monospace;
+    font-size:11.5px;
+    letter-spacing:.09em;
+    text-transform:uppercase;
+    border:2px solid currentColor;
+    border-radius:6px;
+    padding:6px 10px;
+    transform:rotate(-8deg);
+    white-space:nowrap;
+    flex:none;
+    margin-top:2px;
+  }
+  .se-stamp.new{color:var(--green);}
+  .se-stamp.existing{color:var(--brass-deep);}
+  .se-stamp.hidden{visibility:hidden;}
+
+  .se-divider{
+    border:none;
+    border-top:1px dashed var(--line);
+    margin:18px 0 20px;
+  }
+
+  .se-row{
+    display:grid;
+    grid-template-columns:150px 1fr;
+    gap:4px 16px;
+    align-items:start;
+    padding:10px 0;
+    border-bottom:1px dotted var(--line);
+  }
+  .se-row:last-of-type{border-bottom:none;}
+
+  .se-label{
+    font-size:12px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    padding-top:9px;
+    font-family:'Courier Prime', monospace;
+  }
+  .se-label .se-key{color:var(--brass-deep);font-weight:700;}
+
+  .se-field{min-width:0;}
+
+  .se-input, .se-textarea{
+    width:100%;
+    font-family:'Lora', serif;
+    font-size:15px;
+    color:var(--ink);
+    background:transparent;
+    border:none;
+    border-bottom:1px solid var(--line);
+    padding:6px 2px;
+    outline:none;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .se-textarea{resize:vertical;min-height:44px;line-height:1.4;}
+
+  .se-input:disabled, .se-textarea:disabled{
+    color:#9A9484;
+    background:repeating-linear-gradient(135deg,transparent,transparent 5px,rgba(0,0,0,.025) 5px,rgba(0,0,0,.025) 6px);
+    border-bottom-style:dashed;
+    cursor:not-allowed;
+  }
+
+  .se-input:enabled:hover, .se-textarea:enabled:hover{border-bottom-color:var(--ink-soft);}
+
+  .se-input:focus-visible, .se-textarea:focus-visible{
+    border-bottom:2px solid var(--focus);
+    padding-bottom:5px;
+    outline:none;
+  }
+
+  .se-row.err .se-input, .se-row.err .se-textarea{border-bottom-color:var(--red);}
+  .se-errmsg{
+    font-size:11.5px;
+    color:var(--red);
+    margin-top:4px;
+    min-height:14px;
+    font-family:'Courier Prime', monospace;
+  }
+
+  .se-hint{
+    font-size:12px;
+    color:var(--ink-soft);
+    margin:2px 0 0;
+    min-height:16px;
+  }
+
+  .se-actions{
+    display:flex;
+    gap:12px;
+    margin-top:24px;
+    flex-wrap:wrap;
+  }
+
+  .se-btn{
+    font-family:'Courier Prime', monospace;
+    font-size:12.5px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    font-weight:700;
+    padding:11px 20px;
+    border-radius:4px;
+    cursor:pointer;
+    border:1.5px solid transparent;
+    transition:transform .12s ease, box-shadow .12s ease, opacity .12s ease;
+  }
+  .se-btn:enabled:hover{transform:translateY(-1px);}
+  .se-btn:enabled:active{transform:translateY(0);}
+  .se-btn:disabled{opacity:.38;cursor:not-allowed;}
+
+  .se-btn.save{background:var(--brass);border-color:var(--brass-deep);color:#FBF8F1;}
+  .se-btn.save:enabled:hover{box-shadow:0 6px 14px -6px rgba(122,90,32,.55);}
+
+  .se-btn.update{background:var(--navy);border-color:var(--navy-deep);color:#FBF8F1;}
+  .se-btn.update:enabled:hover{box-shadow:0 6px 14px -6px rgba(29,47,66,.55);}
+
+  .se-btn.reset{background:transparent;border-color:var(--ink-soft);color:var(--ink);}
+  .se-btn.reset:enabled:hover{background:rgba(35,43,36,.05);}
+
+  .se-toast{
+    font-family:'Courier Prime', monospace;
+    font-size:12.5px;
+    letter-spacing:.04em;
+    color:var(--green);
+    margin-left:auto;
+    align-self:center;
+    opacity:0;
+    transition:opacity .2s ease;
+  }
+  .se-toast.show{opacity:1;}
+
+  .se-catalog{
+    width:100%;
+    max-width:640px;
+    margin-top:28px;
+  }
+  .se-catalog h2{
+    font-family:'Special Elite', monospace;
+    font-size:13px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin:0 0 10px 2px;
+  }
+  .se-catalog-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(150px,1fr));
+    gap:10px;
+  }
+  .se-cat-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-left:4px solid var(--brass);
+    border-radius:3px;
+    padding:9px 11px;
+    cursor:pointer;
+    text-align:left;
+    font-family:'Lora', serif;
+    transition:box-shadow .12s ease, transform .12s ease;
+  }
+  .se-cat-card:hover{box-shadow:0 8px 18px -12px rgba(35,43,36,.4);transform:translateY(-1px);}
+  .se-cat-roll{
+    font-family:'Courier Prime', monospace;
+    font-size:11px;
+    color:var(--brass-deep);
+    letter-spacing:.05em;
+  }
+  .se-cat-name{font-size:13.5px;margin-top:2px;font-weight:600;}
+  .se-cat-class{font-size:11.5px;color:var(--ink-soft);margin-top:1px;}
+  .se-empty{font-size:12.5px;color:var(--ink-soft);font-style:italic;padding:6px 2px;}
+
+  @media (max-width:480px){
+    .se-row{grid-template-columns:1fr;}
+    .se-label{padding-top:0;}
+    .se-card{padding:22px 18px 20px;}
+  }
+</style>
+
+<div class="se-root">
+  <div class="se-wrap">
+    <span class="se-tab">School-DB &middot; Student-Table</span>
+    <div class="se-card">
+      <div class="se-headrow">
+        <div>
+          <h1 class="se-title">Student Enrollment Record</h1>
+          <p class="se-sub">Enter a roll number to begin &mdash; existing records load automatically.</p>
+        </div>
+        <span id="seStamp" class="se-stamp hidden">&nbsp;</span>
+      </div>
+
+      <hr class="se-divider">
+
+      <form id="seForm" autocomplete="off">
+        <div class="se-row" id="row-rollNo">
+          <label class="se-label" for="rollNo"><span class="se-key">&#9670;</span> Roll&nbsp;No.</label>
+          <div class="se-field">
+            <input class="se-input" id="rollNo" name="rollNo" inputmode="numeric" placeholder="e.g. 1042" />
+            <p class="se-hint" id="rollNoHint">Type a roll number, then press Tab or click elsewhere.</p>
+          </div>
+        </div>
+
+        <div class="se-row" id="row-fullName">
+          <label class="se-label" for="fullName">Full Name</label>
+          <div class="se-field">
+            <input class="se-input" id="fullName" name="fullName" disabled placeholder="Full name" />
+            <p class="se-errmsg" id="err-fullName"></p>
+          </div>
+        </div>
+
+        <div class="se-row" id="row-className">
+          <label class="se-label" for="className">Class</label>
+          <div class="se-field">
+            <input class="se-input" id="className" name="className" disabled placeholder="e.g. 10-B" />
+            <p class="se-errmsg" id="err-className"></p>
+          </div>
+        </div>
+
+        <div class="se-row" id="row-birthDate">
+          <label class="se-label" for="birthDate">Birth Date</label>
+          <div class="se-field">
+            <input class="se-input" id="birthDate" name="birthDate" type="date" disabled />
+            <p class="se-errmsg" id="err-birthDate"></p>
+          </div>
+        </div>
+
+        <div class="se-row" id="row-address">
+          <label class="se-label" for="address">Address</label>
+          <div class="se-field">
+            <textarea class="se-textarea" id="address" name="address" disabled placeholder="Residential address"></textarea>
+            <p class="se-errmsg" id="err-address"></p>
+          </div>
+        </div>
+
+        <div class="se-row" id="row-enrollmentDate">
+          <label class="se-label" for="enrollmentDate">Enrollment Date</label>
+          <div class="se-field">
+            <input class="se-input" id="enrollmentDate" name="enrollmentDate" type="date" disabled />
+            <p class="se-errmsg" id="err-enrollmentDate"></p>
+          </div>
+        </div>
+
+        <div class="se-actions">
+          <button type="button" class="se-btn save" id="btnSave" disabled>Save</button>
+          <button type="button" class="se-btn update" id="btnUpdate" disabled>Update</button>
+          <button type="button" class="se-btn reset" id="btnReset" disabled>Reset</button>
+          <span class="se-toast" id="seToast"></span>
+        </div>
+      </form>
+    </div>
+
+    <div class="se-catalog">
+      <h2>Card Catalog &mdash; records on file</h2>
+      <div class="se-catalog-grid" id="seCatalog">
+        <p class="se-empty">No students enrolled yet. Save your first record above.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const DB_KEY = 'students-db';
+  const FIELD_IDS = ['rollNo','fullName','className','birthDate','address','enrollmentDate'];
+  const OTHER_IDS = ['fullName','className','birthDate','address','enrollmentDate'];
+
+  const els = {};
+  FIELD_IDS.forEach(id => els[id] = document.getElementById(id));
+  const btnSave = document.getElementById('btnSave');
+  const btnUpdate = document.getElementById('btnUpdate');
+  const btnReset = document.getElementById('btnReset');
+  const stamp = document.getElementById('seStamp');
+  const rollNoHint = document.getElementById('rollNoHint');
+  const toast = document.getElementById('seToast');
+  const catalogEl = document.getElementById('seCatalog');
+
+  let mode = 'locked'; // 'locked' | 'new' | 'edit'
+
+  // Uses the browser's built-in localStorage as the "database" (STUDENT-TABLE),
+  // so this file works standalone in any browser -- just open the .html file.
+  async function loadDB(){
+    try{
+      const raw = window.localStorage.getItem(DB_KEY);
+      if(!raw) return {};
+      return JSON.parse(raw);
+    }catch(e){
+      console.error('Storage read error', e);
+      return {};
+    }
+  }
+
+  async function saveDB(db){
+    try{
+      window.localStorage.setItem(DB_KEY, JSON.stringify(db));
+      return true;
+    }catch(e){
+      console.error('Storage write error', e);
+      return false;
+    }
+  }
+
+  function clearErrors(){
+    FIELD_IDS.forEach(id => {
+      const row = document.getElementById('row-' + id);
+      if(row) row.classList.remove('err');
+      const errEl = document.getElementById('err-' + id);
+      if(errEl) errEl.textContent = '';
+    });
+  }
+
+  function showStamp(kind){
+    stamp.classList.remove('hidden','new','existing');
+    void stamp.offsetWidth; // restart animation
+    if(kind === 'new'){
+      stamp.textContent = 'New Entry';
+      stamp.classList.add('new');
+    }else if(kind === 'existing'){
+      stamp.textContent = 'On Record';
+      stamp.classList.add('existing');
+    }else{
+      stamp.classList.add('hidden');
+    }
+  }
+
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  function resetForm(focus){
+    mode = 'locked';
+    clearErrors();
+    els.rollNo.disabled = false;
+    els.rollNo.value = '';
+    OTHER_IDS.forEach(id => { els[id].disabled = true; els[id].value = ''; });
+    btnSave.disabled = true;
+    btnUpdate.disabled = true;
+    btnReset.disabled = true;
+    showStamp(null);
+    rollNoHint.textContent = 'Type a roll number, then press Tab or click elsewhere.';
+    if(focus !== false){
+      setTimeout(() => els.rollNo.focus(), 0);
+    }
+  }
+
+  async function handleRollNoCommit(){
+    if(mode !== 'locked') return; // only fires from the locked state
+    const val = els.rollNo.value.trim();
+    if(!val){
+      rollNoHint.textContent = 'Roll number cannot be empty.';
+      return;
+    }
+    const db = await loadDB();
+    if(db[val]){
+      mode = 'edit';
+      const rec = db[val];
+      els.fullName.value = rec.fullName || '';
+      els.className.value = rec.className || '';
+      els.birthDate.value = rec.birthDate || '';
+      els.address.value = rec.address || '';
+      els.enrollmentDate.value = rec.enrollmentDate || '';
+      els.rollNo.disabled = true;
+      OTHER_IDS.forEach(id => els[id].disabled = false);
+      btnUpdate.disabled = false;
+      btnSave.disabled = true;
+      btnReset.disabled = false;
+      rollNoHint.textContent = 'Record found — edit the fields below, then Update.';
+      showStamp('existing');
+      setTimeout(() => els.fullName.focus(), 0);
+    }else{
+      mode = 'new';
+      OTHER_IDS.forEach(id => { els[id].disabled = false; els[id].value = ''; });
+      btnSave.disabled = false;
+      btnUpdate.disabled = true;
+      btnReset.disabled = false;
+      rollNoHint.textContent = 'New roll number — fill in the record, then Save.';
+      showStamp('new');
+      setTimeout(() => els.fullName.focus(), 0);
+    }
+  }
+
+  function validateAll(){
+    clearErrors();
+    let firstInvalid = null;
+    let ok = true;
+    FIELD_IDS.forEach(id => {
+      const v = els[id].value.trim();
+      if(!v){
+        ok = false;
+        const row = document.getElementById('row-' + id);
+        const errEl = document.getElementById('err-' + id);
+        if(row){ row.classList.add('err'); row.classList.remove('se-shake'); void row.offsetWidth; row.classList.add('se-shake'); }
+        if(errEl) errEl.textContent = 'This field cannot be empty.';
+        if(!firstInvalid) firstInvalid = els[id];
+      }
+    });
+    if(firstInvalid) firstInvalid.focus();
+    return ok;
+  }
+
+  function currentRecord(){
+    const rec = {};
+    FIELD_IDS.forEach(id => rec[id] = els[id].value.trim());
+    return rec;
+  }
+
+  async function renderCatalog(){
+    const db = await loadDB();
+    const rolls = Object.keys(db).sort((a,b) => a.localeCompare(b, undefined, {numeric:true}));
+    if(rolls.length === 0){
+      catalogEl.innerHTML = '<p class="se-empty">No students enrolled yet. Save your first record above.</p>';
+      return;
+    }
+    catalogEl.innerHTML = '';
+    rolls.forEach(roll => {
+      const rec = db[roll];
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'se-cat-card';
+      card.innerHTML =
+        '<div class="se-cat-roll">#' + roll + '</div>' +
+        '<div class="se-cat-name">' + (rec.fullName || '') + '</div>' +
+        '<div class="se-cat-class">' + (rec.className || '') + '</div>';
+      card.addEventListener('click', () => {
+        if(mode !== 'locked') return;
+        els.rollNo.value = roll;
+        handleRollNoCommit();
+      });
+      catalogEl.appendChild(card);
+    });
+  }
+
+  els.rollNo.addEventListener('blur', handleRollNoCommit);
+  els.rollNo.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter'){
+      e.preventDefault();
+      handleRollNoCommit();
+    }
+  });
+
+  btnSave.addEventListener('click', async () => {
+    if(mode !== 'new') return;
+    if(!validateAll()) return;
+    const db = await loadDB();
+    const rec = currentRecord();
+    db[rec.rollNo] = rec;
+    const okSave = await saveDB(db);
+    if(okSave){
+      showToast('Saved to STUDENT-TABLE ✓');
+      await renderCatalog();
+      resetForm();
+    }else{
+      showToast('Could not save — try again.');
+    }
+  });
+
+  btnUpdate.addEventListener('click', async () => {
+    if(mode !== 'edit') return;
+    if(!validateAll()) return;
+    const db = await loadDB();
+    const rec = currentRecord();
+    rec.rollNo = els.rollNo.value.trim();
+    db[rec.rollNo] = rec;
+    const okSave = await saveDB(db);
+    if(okSave){
+      showToast('Record updated ✓');
+      await renderCatalog();
+      resetForm();
+    }else{
+      showToast('Could not update — try again.');
+    }
+  });
+
+  btnReset.addEventListener('click', () => resetForm());
+
+  resetForm();
+  renderCatalog();
+})();
+</script>
